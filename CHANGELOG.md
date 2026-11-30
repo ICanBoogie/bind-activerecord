@@ -12,10 +12,10 @@
 - Added `ActiveRecordServerTimingProvider`, registered by the package through its `app` config fragment, which adds the `db` metric to the `Server-Timing` header when the feature is enabled by `icanboogie/icanboogie`.
 - Added the `ICanBoogie\ActiveRecord\ConnectionIterator` service, an alias of `ConnectionProvider`.
 - Added the `ICanBoogie\ActiveRecord\ModelInstaller` service.
-- `activerecord:install` installs the models with `ModelInstaller`, after their parent and the
+- `db:install` installs the models with `ModelInstaller`, after their parent and the
   tables referenced by their foreign keys. The rows follow the install order, and the models that
   depend on a model that failed are reported as "Skipped".
-- Added the console command `activerecord:reset`, which uninstalls the models, deleting their tables and
+- Added the console command `db:reset`, which uninstalls the models, deleting their tables and
   their data, then installs them again. It asks for confirmation, `--force` (`-f`) skips it, and without it a
   non-interactive run is refused. Only the tables of the models are dropped.
 - Added the console command `db:schema`, which prints the SQL that creates the tables of the models,
