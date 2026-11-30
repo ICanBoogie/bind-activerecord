@@ -93,6 +93,23 @@ return fn(ConfigBuilder $config) => $config
 
 
 
+## Printing the SQL of the tables
+
+`db:schema` prints the SQL that creates the tables of the models, in install order, for instance to
+write a migration. Nothing is executed, but the connections are established, to render the SQL for
+their engine.
+
+```shell
+php vendor/bin/icanboogie db:schema                              # all the models
+php vendor/bin/icanboogie db:schema 'App\Article' > article.sql  # a single record class
+```
+
+The statements are printed whether the tables exist or not: they create them, they don't update
+existing ones. What a custom `install()` method does besides creating the table isn't included.
+Without a record class, the statements of all the connections are printed together.
+
+
+
 ## Server-Timing
 
 Installing the package registers `ActiveRecordServerTimingProvider` with the
