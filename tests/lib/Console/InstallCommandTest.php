@@ -51,7 +51,7 @@ final class InstallCommandTest extends CommandTestCase
             ->add_record(
                 record_class: SampleRecord::class,
                 schema_builder: fn(SchemaBuilder $schema) => $schema
-                    ->add_serial('id', primary: true)
+                    ->add_serial('id')
                     ->add_character('email'),
             )
             ->build();
