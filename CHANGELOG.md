@@ -8,6 +8,7 @@
 
 ### New features
 
+- Added `AutowireConnection` attribute to autowire a specific connection by identifier, and aliased `ICanBoogie\ActiveRecord\Connection` to the default connection (`Config::DEFAULT_CONNECTION_ID`) when configured.
 - Added `AutowireModel` to replace `Record`.
 - Added `ActiveRecordServerTimingProvider`, registered by the package through its `app` config fragment, which adds the `db` metric to the `Server-Timing` header when the feature is enabled by `icanboogie/icanboogie`.
 - Added the `ICanBoogie\ActiveRecord\ConnectionIterator` service, an alias of `ConnectionProvider`.

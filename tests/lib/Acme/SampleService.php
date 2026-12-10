@@ -2,7 +2,9 @@
 
 namespace Test\ICanBoogie\Binding\ActiveRecord\Acme;
 
+use ICanBoogie\ActiveRecord\Connection;
 use ICanBoogie\ActiveRecord\Model;
+use ICanBoogie\Binding\ActiveRecord\AutowireConnection;
 use ICanBoogie\Binding\ActiveRecord\Record;
 
 final class SampleService
@@ -12,6 +14,8 @@ final class SampleService
      */
     public function __construct(
         #[Record(Article::class)] public readonly Model $model,
+        public readonly Connection $connection,
+        #[AutowireConnection('cache')] public readonly Connection $cache_connection,
     ) {
     }
 }

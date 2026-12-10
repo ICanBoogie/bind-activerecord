@@ -41,7 +41,8 @@ final class ContainerExtension extends Extension implements ExtensionWithFactory
     }
 
     /**
-     * Creates a `active_record.connection.$id` definition for each of the connection configured.
+     * Creates an `active_record.connection.$id` definition for each configured connection,
+     * and aliases {@see Connection} to the default connection when configured.
      */
     private function register_connections(ContainerBuilder $container): void
     {
@@ -51,12 +52,19 @@ final class ContainerExtension extends Extension implements ExtensionWithFactory
                 ->setArguments([ $id ])
                 ->setPublic(true);
 
-            $container->setDefinition("active_record.connection.$id", $definition);
+            $container->setDefinition(AutowireConnection::format_service_id($id), $definition);
+        }
+
+        if (isset($this->config->connections[Config::DEFAULT_CONNECTION_ID])) {
+            $container->setAlias(
+                Connection::class,
+                AutowireConnection::format_service_id(Config::DEFAULT_CONNECTION_ID),
+            );
         }
     }
 
     /**
-     * Creates a `active_record.model.$id` definition for each of the models configured.
+     * Creates an `active_record.model.$id` definition for each configured model.
      */
     private function register_models(ContainerBuilder $container): void
     {
@@ -68,7 +76,7 @@ final class ContainerExtension extends Extension implements ExtensionWithFactory
                 ->setArguments([ $activerecord_class ])
                 ->setPublic(true);
 
-            $container->setDefinition(Record::format_service_id($activerecord_class), $d);
+            $container->setDefinition(AutowireModel::format_service_id($activerecord_class), $d);
         }
     }
 }

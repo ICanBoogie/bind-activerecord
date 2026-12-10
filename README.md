@@ -10,6 +10,37 @@ connections and models, as well as getters for the connection provider and the m
 
 ```php
 <?php
+
+namespace App;
+
+use ICanBoogie\ActiveRecord\Connection;
+use ICanBoogie\ActiveRecord\Model;
+use ICanBoogie\Binding\ActiveRecord\AutowireConnection;
+use ICanBoogie\Binding\ActiveRecord\AutowireModel;
+
+final class ArticleRepository
+{
+    /**
+     * @param Model<Article> $articles
+     */
+    public function __construct(
+        private readonly Connection $connection,
+        #[AutowireConnection('cache')]
+        private readonly Connection $cache,
+        #[AutowireModel(Article::class)]
+        private readonly Model $articles,
+    ) {
+    }
+}
+```
+
+When `Config::DEFAULT_CONNECTION_ID` (`primary`) is configured, `ICanBoogie\ActiveRecord\Connection`
+is aliased to it so services can inject `Connection` directly (for example to call `transaction()` or
+`after_commit()`). Use `#[AutowireConnection('<id>')]` to inject another configured connection, and
+`#[AutowireModel(<RecordClass>::class)]` to inject a model.
+
+```php
+<?php
 namespace ICanBoogie\Binding\ActiveRecord;
 
 use ICanBoogie\Application;
