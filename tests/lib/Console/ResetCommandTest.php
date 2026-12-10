@@ -32,9 +32,10 @@ final class ResetCommandTest extends TestCase
             ->add_record(Node::class)
             ->build();
 
-        $models = new ModelRegistry(new ConnectionRegistry($config->connections), $config->models);
+        $connections = new ConnectionRegistry($config->connections);
+        $models = new ModelRegistry($connections, $config->models);
         $this->installer = new ModelInstaller($models);
-        $this->command = new ResetCommand($this->installer, new InstallCommand($this->installer, 'default'));
+        $this->command = new ResetCommand($connections, new InstallCommand($this->installer, 'default'));
         $this->model = $models->model_for_record(Node::class);
 
         $this->installer->install();
@@ -110,5 +111,21 @@ final class ResetCommandTest extends TestCase
         $this->assertSame(Command::FAILURE, $status);
         $this->assertSame(1, $this->model->query()->count);
         $this->assertStringContainsString('--force', $tester->getDisplay());
+    }
+
+    public function test_drops_leftover_tables_with_foreign_keys(): void
+    {
+        $connection = $this->model->connection;
+        $connection->exec(
+            'CREATE TABLE leftover_comments (id INTEGER PRIMARY KEY, node_id INTEGER NOT NULL REFERENCES nodes (id))'
+        );
+
+        $tester = new CommandTester($this->command);
+        $status = $tester->execute([ '--force' => true ]);
+
+        $this->assertSame(Command::SUCCESS, $status);
+        $this->assertTrue($this->model->is_installed());
+        $this->assertSame(0, $this->model->query()->count);
+        $this->assertFalse($connection->table_exists('leftover_comments'));
     }
 }

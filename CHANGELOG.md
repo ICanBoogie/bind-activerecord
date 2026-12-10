@@ -15,9 +15,9 @@
 - `db:install` installs the models with `ModelInstaller`, after their parent and the
   tables referenced by their foreign keys. The rows follow the install order, and the models that
   depend on a model that failed are reported as "Skipped".
-- Added the console command `db:reset`, which uninstalls the models, deleting their tables and
-  their data, then installs them again. It asks for confirmation, `--force` (`-f`) skips it, and without it a
-  non-interactive run is refused. Only the tables of the models are dropped.
+- Added the console command `db:reset`, which drops all tables on the configured connections (respecting
+  each connection's `table_name_prefix`), including leftover tables with foreign keys, then installs the models
+  again. It asks for confirmation, `--force` (`-f`) skips it, and without it a non-interactive run is refused.
 - Added the console command `db:schema`, which prints the SQL that creates the tables of the models,
   or of one record class, without executing it.
 

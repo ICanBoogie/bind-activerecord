@@ -2,7 +2,7 @@
 
 namespace ICanBoogie\Binding\ActiveRecord\Console;
 
-use ICanBoogie\ActiveRecord\ModelInstaller;
+use ICanBoogie\ActiveRecord\ConnectionIterator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -13,15 +13,14 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
 /**
- * Uninstalls the models, which deletes their tables and their data, then installs them again.
- *
- * Only the tables of the models are dropped, tables unknown to ActiveRecord are left alone.
+ * Drops all tables on the configured connections (respecting each connection's table name prefix),
+ * then installs the models again.
  */
-#[AsCommand('db:reset', "Uninstall then install the models, which deletes their data")]
+#[AsCommand('db:reset', "Drop all tables then install the models, which deletes their data")]
 final class ResetCommand extends Command
 {
     public function __construct(
-        private readonly ModelInstaller $installer,
+        private readonly ConnectionIterator $connections,
         private readonly InstallCommand $install,
     ) {
         parent::__construct();
@@ -33,7 +32,7 @@ final class ResetCommand extends Command
     }
 
     /**
-     * @throws Throwable if a model fails to uninstall.
+     * @throws Throwable if dropping tables or installing a model fails.
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
@@ -49,7 +48,9 @@ final class ResetCommand extends Command
             return Command::FAILURE;
         }
 
-        $this->installer->uninstall();
+        foreach ($this->connections->connection_iterator() as $accessor) {
+            $accessor->get()->drop_all_tables();
+        }
 
         return $this->install->run(new ArrayInput([]), $output);
     }
